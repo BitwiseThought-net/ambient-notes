@@ -23,7 +23,7 @@ def test_build_provider_returns_correct_type():
     assert provider.name == "audd"
 
 
-def test_register_provider_sets_name_attribute():
+async def test_register_provider_sets_name_attribute():
     from app.providers.base import RecognitionProvider
 
     @registry.register_provider("_test_only")
@@ -37,3 +37,8 @@ def test_register_provider_sets_name_attribute():
 
     assert _TestProvider.name == "_test_only"
     assert "_test_only" in registry.available_provider_names()
+
+    provider = registry.build_provider("_test_only", Settings())
+    assert isinstance(provider, _TestProvider)
+    with pytest.raises(NotImplementedError):
+        await provider.recognize(b"audio", 16000)
